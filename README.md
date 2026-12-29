@@ -67,7 +67,7 @@ we ask you to agree to a short [agreement](CLA.md). Your code stays yours.
 
 | Repository | What it is | Licence |
 | --- | --- | --- |
-| [zeyt-ios](https://github.com/zeyt-org/zeyt-ios) | the app for iPhone | AGPL-3.0 |
+| [Zeyt-iOS](https://github.com/zeyt-org/Zeyt-iOS) | the app for iPhone | AGPL-3.0 |
 | [isomorph](https://github.com/zeyt-org/isomorph) | the engine of Files, the encrypted storage | AGPL-3.0 |
 | **libzeyt** (this one) | the cryptography | Apache-2.0 |
 
