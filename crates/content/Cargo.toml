@@ -1,0 +1,33 @@
+[package]
+name = "zeyt-content"
+description = "What a protected chat's records hold and how they are sealed: padding, the device's signature, AES-256-GCM under a key of the content ring; no state, the same on every device and on the server that checks a report"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+build = "build.rs"
+
+[features]
+# The schema's Rust types (proto/content.proto): for the server, the desktop client and tests. The phones' library
+# seals and opens bytes and leaves the fields to the apps, so it builds without them.
+schema = ["dep:prost", "dep:prost-build", "dep:protox"]
+# For the fuzzer only (libzeyt/fuzz): seals arbitrary bytes as a record's inside, as someone who holds the ring can.
+fuzzing = []
+
+[dependencies]
+prost = { version = "0.14.4", optional = true }
+ring.workspace = true
+thiserror.workspace = true
+zeroize.workspace = true
+zeyt-keys.workspace = true
+
+[build-dependencies]
+prost-build = { version = "0.14.4", optional = true }
+protox = { version = "0.10.0", optional = true }
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+proptest.workspace = true

@@ -1,0 +1,243 @@
+// SPDX-License-Identifier: Apache-2.0
+// What a sealed record of a protected chat holds: one schema for every app. libzeyt
+// pads, signs and seals the encoded bytes (crate zeyt-content); the server never sees them. A reader holds every value
+// as untrusted: it comes from the other person's device.
+//
+// Compatibility: fields are only added. An app that meets a record with none of the fields it knows — a kind made
+// after it — shows «Обновите приложение».
+syntax = "proto3";
+package zeyt.content.v1;
+
+// One record: a message, an edit of one, a reaction set, a draft, a notification's text, a group chat's profile or a
+// personal name.
+message ZeytContent {
+  // The sender's clock when the record was sealed, milliseconds Unix; of a scheduled message, when it is due. Signed
+  // with the rest, so the server cannot redate a message.
+  uint64 sent_at = 1;
+  // Of a record the server replaces whole (a reaction set, a draft): grows with every replacement. A reader refuses a
+  // revision lower than one it has seen, so the server cannot bring an older one back.
+  uint64 revision = 2;
+
+  string text = 3;
+  repeated TextEntity entities = 4;
+  repeated Mention mentions = 5;
+  Reply reply = 6;
+  Forward forward = 7;
+  // The message's files. An album is one message with several of them (up to 10 photos and videos), as Signal's: it
+  // arrives whole or not at all, and a reaction or a reply is to the album.
+  repeated MediaFile media = 8;
+  // 9 was `album`, an album split into messages: one message holds it.
+  reserved 9;
+  LinkPreview link_preview = 10;
+  Sticker sticker = 11;
+  App app = 12;
+  Story story = 13;
+  Invite invite = 14;
+  CallRecord call_record = 15;
+  Service service = 16;
+
+  // An edit: the `client_message_id` of the message it replaces. The edit is signed by the same account, or the
+  // reader does not apply it.
+  optional string edit_of = 17;
+  // 18 was `delete_of`: deleting for everyone erases the row and needs no record.
+  reserved 18;
+  // A person's whole reaction set on one message.
+  Reaction reaction = 19;
+  // A notification's text (the `notice` beside a message): what the lock screen shows, up to 160 characters, or
+  // unset when `notice_kind` says it all.
+  optional string notice = 20;
+  // What the message is when it has no words: `photo`, `video`, `voice`, `round`, `file`, `sticker`, `album`, `app`,
+  // `call`, `invite`, `story`, `poll`.
+  optional string notice_kind = 21;
+  // A poll of a group chat. It is closed by its author's edit with `closed`;
+  // the devices count the votes, which come in the people's reaction records.
+  Poll poll = 22;
+  // A group chat's name, description and photo: the record of kind `profile`, sealed anew after everyone who joins.
+  GroupProfile profile = 23;
+  // «via @bot»: the message was chosen from a bot's inline results. The
+  // app sends the file again as its own, so the server does not learn what went into this chat. Shown beside the
+  // sender; an app that does not know the field shows the message without it.
+  ViaBot via_bot = 24;
+  // A personal name and note the account keeps for another person: the record of kind `contact`, in the account's own
+  // group, replaced whole (`revision` grows). Nobody but the account's own devices reads it.
+  Contact contact = 25;
+}
+
+// A personal name and note. `account_id` is the person it is about:
+// the reader checks it against the account the server filed the record under, so the server cannot move a name onto
+// someone else. An unset name or note is none; a record with neither is not stored.
+message Contact {
+  string account_id = 1;
+  optional string name = 2;
+  optional string note = 3;
+}
+
+// The bot a message came through, as the sender's app saw it when sending: `bot_id` is the bot's chat user ID
+// (`User.id` of the Bot API), `username` without `@`. Untrusted, as every value here: a reader shows the username it
+// knows for `bot_id` when it knows one.
+message ViaBot {
+  uint64 bot_id = 1;
+  string username = 2;
+}
+
+// A poll whose question, options and votes the server never reads. Anonymous polls are not offered: a signed vote
+// shows who cast it. In a quiz the correct option is in the record, so a changed app could read it early.
+message Poll {
+  string question = 1;
+  repeated string options = 2;
+  bool multiple = 3;
+  bool quiz = 4;
+  optional uint32 correct_option = 5;
+  optional string explanation = 6;
+  // When it closes by itself, milliseconds Unix; unset for never.
+  optional uint64 closes_at = 7;
+  bool closed = 8;
+}
+
+// A group chat's profile. The photo is a file of the chat's, its key inside.
+message GroupProfile {
+  string title = 1;
+  optional string about = 2;
+  MediaFile photo = 3;
+}
+
+// A formatting run, as the chat protocol's: UTF-16 offsets into the text. `type`: `bold`, `italic`, `underline`,
+// `strikethrough`, `spoiler`, `code`, `pre` (`language` optional), `text_link` (`url`, http or https) or `blockquote`.
+message TextEntity {
+  string type = 1;
+  int32 offset = 2;
+  int32 length = 3;
+  optional string url = 4;
+  optional string language = 5;
+}
+
+// A person named in the text; UTF-16 offsets.
+message Mention {
+  int64 user_id = 1;
+  int32 offset = 2;
+  int32 length = 3;
+}
+
+// The message a reply answers, as its sender saw it: the reader may no longer have that message, or never had it
+// (a message of another chat).
+message Reply {
+  // The server's id of the message, to scroll to it.
+  int64 message_id = 1;
+  // Its `client_message_id`, which its author signed.
+  optional string client_message_id = 2;
+  optional string author_name = 3;
+  // The beginning of the message, or with `quote` the part the reply quotes, from `quote_offset` UTF-16 units.
+  optional string preview = 4;
+  repeated TextEntity preview_entities = 5;
+  optional bool quote = 6;
+  optional int32 quote_offset = 7;
+  // A message of another chat: that chat and its name as the sender saw it.
+  optional int64 conversation_id = 8;
+  optional string conversation_name = 9;
+}
+
+// Where a forwarded message came from, as the forwarder's app tells it.
+message Forward {
+  optional string from_name = 1;
+  optional string from_account = 2;
+  // Seconds Unix.
+  optional uint64 sent_at = 3;
+}
+
+// A file in the media storage, as the chat protocol's MediaFile: here its key never
+// reaches the server.
+message MediaFile {
+  // The object in the media storage (a UUID).
+  string object = 1;
+  // 32 bytes of the file's key.
+  bytes key = 2;
+  // SHA-256 of the object (the ciphertext).
+  bytes sha256 = 3;
+  // Bytes of the content itself, before padding and encryption.
+  uint64 size = 4;
+  // photo, video, voice or file.
+  string kind = 5;
+  string mime = 6;
+  optional string name = 7;
+  optional uint32 width = 8;
+  optional uint32 height = 9;
+  optional uint32 duration_ms = 10;
+  // 64 levels of a voice message, 0–255.
+  repeated uint32 waveform = 11;
+  // A round video message.
+  optional bool round = 12;
+  // A picture of a photo or video up to 320 px: an object of its own with its own key.
+  MediaFile thumbnail = 13;
+  // A blurred picture of up to 1 KB.
+  optional bytes placeholder = 14;
+}
+
+// A web page's card, made by the sender's app.
+message LinkPreview {
+  string url = 1;
+  optional string site_name = 2;
+  optional string title = 3;
+  optional string description = 4;
+  MediaFile photo = 5;
+}
+
+// A sticker by its set and name; `emoji` is what an app without the set shows.
+message Sticker {
+  string set = 1;
+  string name = 2;
+  string emoji = 3;
+  optional string file = 4;
+  bool video = 5;
+}
+
+// An app of the apps service in a message. Its live card comes from the apps service, outside this record.
+message App {
+  string id = 1;
+  string name = 2;
+  optional string start = 3;
+}
+
+// A story the message answers, shares or was mentioned in; the story itself stays on the server. `kind`: `reply`,
+// `share` or `mention`.
+message Story {
+  int64 user_id = 1;
+  int64 story_id = 2;
+  string kind = 3;
+}
+
+// An invitation to a community; what the invited person answered the server keeps beside the row.
+message Invite {
+  int64 space_id = 1;
+  string code = 2;
+  string title = 3;
+  optional string photo = 4;
+}
+
+// A call's record, written by the caller's app when the call ends. `kind`: `call`, `video_chat` or `video_chat_end`;
+// `outcome`: `answered`, `missed`, `declined`, `cancelled` or `busy`.
+message CallRecord {
+  string call_id = 1;
+  string kind = 2;
+  bool video = 3;
+  optional string outcome = 4;
+  optional uint32 duration_seconds = 5;
+}
+
+// A service line an app writes into the chat. `kind` names it (`protection_started`, `key_changed`,
+// `history_shared`, …); the apps word it themselves.
+message Service {
+  string kind = 1;
+  map<string, string> values = 2;
+}
+
+// A person's reactions on one message, replaced whole: an empty list takes them all off.
+message Reaction {
+  // The `client_message_id` of the message, which its author signed: the server cannot move the reactions to another.
+  string client_message_id = 1;
+  repeated string emoji = 2;
+  // On a poll: the person's vote, the options' numbers from 0; empty for none. Replaced whole with the rest.
+  repeated uint32 poll_choices = 3;
+  // When the vote was cast, milliseconds Unix: a set replaced later for its emoji keeps it, so that a vote cast before
+  // the poll closed still counts.
+  optional uint64 voted_at = 4;
+}

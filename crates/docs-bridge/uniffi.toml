@@ -1,0 +1,12 @@
+# How the bindings are named on each platform. In the apps the bridge is part of libzeyt (zeyt-ffi re-exports it):
+# its own Swift module beside ZeytCrypto, so that only targets which import ZeytDocs link its code (not the
+# notification extension), and its own Kotlin package in the same libzeyt_ffi.so.
+[bindings.swift]
+module_name = "ZeytDocs"
+ffi_module_name = "ZeytDocsFFI"
+ffi_module_filename = "ZeytDocsFFI"
+generate_module_map = true
+
+[bindings.kotlin]
+package_name = "org.zeyt.docs"
+cdylib_name = "zeyt_ffi"

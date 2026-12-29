@@ -1,0 +1,87 @@
+# What libzeyt may depend on: `cargo deny check`, part of `cargo xtask check` and CI.
+[graph]
+all-features = false
+
+[advisories]
+# Every RustSec advisory fails the check until it is resolved or explicitly ignored here with a reason.
+yanked = "deny"
+ignore = [
+  # basic-toml is unmaintained (no vulnerability). It reaches only UniFFI's binding generator (uniffi_bindgen → askama,
+  # build time), not the library the apps ship: `cargo tree -p zeyt-ffi -e normal --target aarch64-linux-android`
+  # has neither. No upgrade exists yet; drop this when uniffi moves askama off it.
+  { id = "RUSTSEC-2026-0374", reason = "unmaintained, build-time only in uniffi_bindgen; not shipped" },
+  # The entries below: read against the code, each for the versions in Cargo.lock that day. An advisory
+  # is ignored only where the function or the build it names is not ours; drop an entry with the version it is about.
+  #
+  # proc-macro-error2 is unmaintained (no vulnerability). It is under a proc-macro (libcrux → hax-lib → hax-lib-macros):
+  # it runs in the compiler, not in the library the apps ship.
+  { id = "RUSTSEC-2026-0173", reason = "unmaintained, build-time only under the proc-macro hax-lib-macros; not shipped" },
+  # atomic-polyfill is unmaintained (no vulnerability). heapless 0.7 takes it only for AVR, 32-bit RISC-V, thumbv6m and
+  # ESP32-S2 (its Cargo.toml): it is in the lock file and never built for a target of ours.
+  { id = "RUSTSEC-2023-0089", reason = "unmaintained; heapless 0.7 depends on it on embedded targets only, never built for ours" },
+  # curve25519-dalek, the AVX-512 backend (x86_64). 4.1.3 has it only under a nightly compiler (`cfg(nightly)` from its
+  # build.rs); 5.0.0 (under RustCrypto's x-wing: the services' provider and the tests) picks it only when the build
+  # turns on avx512ifma and avx512vl. libzeyt builds with the stable compiler of rust-toolchain.toml and sets no target
+  # features (.cargo/config.toml). Goes with the move to 5.1.
+  { id = "RUSTSEC-2026-0620", reason = "AVX-512 backend only: needs nightly (4.1.3) or avx512 target features (5.0.0); we build with neither" },
+  # libcrux-hmac-drbg: `HmacDrbgRng::fill_bytes`. Its one user, openmls_libcrux_crypto 0.4.0, holds the plain
+  # `HmacDrbgSha256` and cuts its requests into `generate` calls itself (`fill_random`); `HmacDrbgRng` is not used.
+  { id = "RUSTSEC-2026-0329", reason = "HmacDrbgRng is not used: openmls_libcrux_crypto calls HmacDrbgSha256::generate in chunks" },
+  # libcrux-kem: `PublicKey::encapsulate_derand` with a short seed. Its one user, hpke-rs-libcrux 0.7.0, calls
+  # `encapsulate` with its own generator (`kem_encaps`). RUSTSEC-2026-0331, in the same crate, is another matter: it
+  # does apply (a short key from the network) and is not ignored.
+  { id = "RUSTSEC-2026-0330", reason = "encapsulate_derand is not called: hpke-rs-libcrux encapsulates with its own generator" },
+  # zip 8.6.0 (the version docx-rs reads with, pinned in zeyt-doc-model). Six are about extracting an archive to disk
+  # (`ZipArchive::extract`, `ZipStreamReader`), one about AES entries (feature `aes-crypto`), one about the legacy
+  # decoders (feature `legacy-zip`). zeyt-doc-model and docx-rs read archives from memory, entry by entry (`by_index`,
+  # `by_name`), and write them; zip is built with its deflate features alone.
+  { id = "RUSTSEC-2026-0367", reason = "ZipArchive::extract and the stream extraction are not called: archives are read from memory" },
+  { id = "RUSTSEC-2026-0368", reason = "ZipArchive::extract is not called: archives are read from memory" },
+  { id = "RUSTSEC-2026-0369", reason = "ZipArchive::extract and ZipStreamReader are not called: archives are read from memory" },
+  { id = "RUSTSEC-2026-0429", reason = "ZipArchive::extract is not called: archives are read from memory" },
+  { id = "RUSTSEC-2026-0545", reason = "zip is built without aes-crypto" },
+  { id = "RUSTSEC-2026-0546", reason = "ZipArchive::extract is not called: archives are read from memory" },
+  { id = "RUSTSEC-2026-0547", reason = "zip is built without legacy-zip" },
+  { id = "RUSTSEC-2026-0548", reason = "ZipStreamReader and read_zipfile_from_stream are not called" },
+  # heapless 0.7.17 (under postcard) and 0.8.0 (under loro-delta): outside their tests both use `heapless::Vec` and
+  # `heapless::String` alone. These eight are about its other types. RUSTSEC-2026-0577 names `vec::IntoIter` too,
+  # which loro-delta uses: not ignored.
+  { id = "RUSTSEC-2026-0574", reason = "sorted_linked_list is not used: postcard and loro-delta take heapless::Vec and String only" },
+  { id = "RUSTSEC-2026-0575", reason = "spsc is not used: postcard and loro-delta take heapless::Vec and String only" },
+  { id = "RUSTSEC-2026-0576", reason = "IndexMap is not used: postcard and loro-delta take heapless::Vec and String only" },
+  { id = "RUSTSEC-2026-0578", reason = "SortedLinkedList is not used: postcard and loro-delta take heapless::Vec and String only" },
+  { id = "RUSTSEC-2026-0579", reason = "Deque is not used: postcard and loro-delta take heapless::Vec and String only" },
+  { id = "RUSTSEC-2026-0580", reason = "the pools are not used: postcard and loro-delta take heapless::Vec and String only" },
+  { id = "RUSTSEC-2026-0581", reason = "Deque is not used: postcard and loro-delta take heapless::Vec and String only" },
+  { id = "RUSTSEC-2026-0582", reason = "IndexMap is not used: postcard and loro-delta take heapless::Vec and String only" },
+]
+
+[licenses]
+# Permissive licences only: every one of them may go into an Apache-2.0 library and into the apps that ship it.
+allow = [
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "BSL-1.0",
+  # The root certificates of webpki-roots (Mozilla's list as data).
+  "CDLA-Permissive-2.0",
+  "ISC",
+  "MIT",
+  "MPL-2.0",
+  "Unicode-3.0",
+  "Zlib",
+]
+confidence-threshold = 0.9
+# The list is what may come in, not what is in now.
+unused-allowed-license = "allow"
+private = { ignore = true }
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

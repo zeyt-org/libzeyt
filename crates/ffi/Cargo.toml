@@ -1,0 +1,26 @@
+[package]
+name = "zeyt-ffi"
+description = "libzeyt for Swift and Kotlin (UniFFI)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+# staticlib for iOS (an xcframework), cdylib for Android and for generating the bindings, lib for the tests.
+crate-type = ["lib", "staticlib", "cdylib"]
+
+[dependencies]
+zeyt-calls.workspace = true
+zeyt-content.workspace = true
+zeyt-docs-bridge.workspace = true
+zeyt-keys.workspace = true
+zeyt-mls.workspace = true
+zeyt-media.workspace = true
+zeyt-vault.workspace = true
+thiserror.workspace = true
+uniffi.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,87 @@
+libzeyt
+Copyright 2026 silverhans
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+The Zeyt and Pairx names, logos and artwork are not covered by that licence.
+
+------------------------------------------------------------------------
+Source code included in this repository
+------------------------------------------------------------------------
+
+IronCalc, crate ironcalc_base 0.9.1 (vendor/ironcalc-base), modified by Zeyt
+  Copyright 2023 EqualTo GmbH
+  Copyright 2023 - Present IronCalc contributors
+  Copyright 2026 - Present IronCalc GmbH
+  Licence: MIT OR Apache-2.0 (LICENSE-MIT, LICENSE-Apache-2.0 beside it)
+  https://github.com/ironcalc/IronCalc
+  Contains locale data from Unicode CLDR 48.2, Copyright 2015-2024 Unicode,
+  Inc., under the Unicode License v3 (vendor/ironcalc-base/THIRD-PARTY-NOTICES.md).
+
+docx-rs 0.4.22 (vendor/docx-rs), modified by Zeyt
+  Copyright (c) 2020 bokuweb
+  Licence: MIT (vendor/docx-rs/LICENSE)
+  https://github.com/bokuweb/docx-rs
+
+------------------------------------------------------------------------
+Main libraries downloaded when building (not included in this repository)
+------------------------------------------------------------------------
+
+OpenMLS - Copyright (c) 2020 OpenMLS Authors - MIT
+  https://github.com/openmls/openmls
+  It implements the Messaging Layer Security protocol, RFC 9420, the work of
+  the IETF MLS working group: https://www.rfc-editor.org/rfc/rfc9420
+
+libcrux - Copyright 2023 Cryspen Sarl - Apache-2.0
+  https://github.com/cryspen/libcrux
+
+SQLCipher Community Edition 4.6.1 (built from the crate libsqlite3-sys)
+  Copyright (c) 2008-2020 Zetetic LLC - BSD-3-Clause
+  (licenses/LICENSE-SQLCipher.txt) - https://www.zetetic.net/sqlcipher/
+  Contains SQLite, which is in the public domain.
+
+OpenSSL 3.6.3 (Android and Windows builds only; from the crate openssl-src)
+  Copyright (c) 1998-2025 The OpenSSL Project Authors
+  Copyright (c) 1995-1998 Eric A. Young, Tim J. Hudson
+  Apache-2.0 (licenses/LICENSE-OpenSSL.txt) - https://www.openssl.org/
+
+rusqlite, libsqlite3-sys - Copyright (c) 2014 The rusqlite developers - MIT
+  https://github.com/rusqlite/rusqlite
+
+Loro - Copyright (c) 2023 Zixuan Chen - MIT
+  https://github.com/loro-dev/loro
+
+opaque-ke - authors: Kevin Lewi, Francois Garillot - Apache-2.0 OR MIT
+  https://github.com/facebook/opaque-ke
+
+curve25519-dalek, x25519-dalek, subtle - BSD-3-Clause
+  Copyright (c) 2016-2021 isis agora lovecruft
+  Copyright (c) 2016-2021 Henry de Valence
+  Copyright (c) 2019-2021 DebugSteven
+  https://github.com/dalek-cryptography
+
+ring - Copyright 2015-2025 Brian Smith and others - Apache-2.0 AND ISC
+  https://github.com/briansmith/ring
+
+rustls - Copyright (c) 2016 Joseph Birr-Pixton - Apache-2.0 OR ISC OR MIT
+  https://github.com/rustls/rustls
+
+webpki-roots (Mozilla's list of root certificates) - CDLA-Permissive-2.0
+  https://github.com/rustls/webpki-roots
+
+------------------------------------------------------------------------
+Components under the Mozilla Public License 2.0, used unmodified
+------------------------------------------------------------------------
+
+These crates stay under MPL-2.0. Their source is at the addresses below and on
+https://crates.io. Whoever ships a binary built from this library must tell
+its recipients where to get this source.
+
+  hpke-rs, hpke-rs-crypto, hpke-rs-libcrux 0.7.0
+      https://github.com/celabshq/libcrux
+  uniffi and uniffi_* 0.32.2
+      https://github.com/mozilla/uniffi-rs
+  imbl 7.0.2, imbl-sized-chunks 0.2.0 (MPL-2.0 or later)
+      https://github.com/jneem/imbl
+  hpke-rs-rust-crypto 0.7.0 (server and test builds)
+
+The full list of crates is in Cargo.lock; each crate carries its own licence.

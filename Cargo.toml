@@ -1,0 +1,63 @@
+# The shared client core: the cryptography both apps share, its bindings for Swift and Kotlin,
+# and the build tool. Layers depend only downwards: ffi → core, crypto, media.
+[workspace]
+resolver = "3"
+members = ["crates/*", "xtask"]
+# Vendored third-party crates (vendor/, see NOTICE) are path dependencies, not members.
+exclude = ["vendor"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+license = "Apache-2.0"
+publish = false
+
+[workspace.dependencies]
+zeyt-calls = { path = "crates/calls" }
+zeyt-content = { path = "crates/content" }
+zeyt-doc = { path = "crates/doc" }
+# Zeyt Docs and Tables for the apps: the bridge lives with the storage (drive/crates/docs), libzeyt links it.
+zeyt-docs-bridge = { path = "crates/docs-bridge" }
+zeyt-sheet-calc = { path = "crates/sheet-calc" }
+zeyt-thread-qos = { path = "crates/thread-qos" }
+zeyt-drive = { path = "crates/drive" }
+zeyt-keys = { path = "crates/keys" }
+zeyt-mls = { path = "crates/mls" }
+zeyt-mls-rules = { path = "crates/mls-rules" }
+zeyt-media = { path = "crates/media" }
+zeyt-vault = { path = "crates/vault" }
+argon2 = { version = "0.5.3", default-features = false, features = ["alloc", "zeroize"] }
+base64 = "0.22.1"
+getrandom = "0.4.3"
+hpke = { version = "0.13.0", default-features = false, features = ["alloc", "x25519"] }
+proptest = { version = "1.12.0", default-features = false, features = ["std"] }
+ring = "0.17.14"
+sha2 = "0.10.9"
+spake2 = "0.4.0"
+thiserror = "2.0.21"
+uniffi = "0.32.2"
+x25519-dalek = { version = "2.0.1", default-features = false, features = ["static_secrets", "zeroize"] }
+zeroize = "1.9.1"
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+dbg_macro = "deny"
+todo = "deny"
+unwrap_used = "warn"
+
+# Size first, as the apps ship it; symbols stay for crash reports and are stripped by the
+# platforms' own tools: Xcode when archiving, the Android Gradle plugin when packaging.
+[profile.release]
+opt-level = "z"
+lto = "thin"
+codegen-units = 1
+debug = "line-tables-only"
+panic = "unwind"
+
+# IronCalc's formula engine with Zeyt's changes: the published 0.9.1 and our commits.
+[patch.crates-io]
+ironcalc_base = { path = "vendor/ironcalc-base" }

@@ -1,0 +1,4 @@
+[alias]
+# libzeyt's build tool (xtask/): `cargo xtask help`. `--locked` here too: without it this outer `cargo run` would
+# rewrite a Cargo.lock that no longer matches, and the `--locked` builds xtask starts would then pass.
+xtask = "run --quiet --locked --package xtask --"

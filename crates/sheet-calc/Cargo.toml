@@ -1,0 +1,31 @@
+[package]
+name = "zeyt-sheet-calc"
+description = "Recalculation of Zeyt Tables: IronCalc (vendor/ironcalc-base) with a shared range cache, fast lookup kernels and incremental evaluation"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# The comparisons with the published evaluation (compare.rs, bin sheet-fuzz). Not for products: it exposes
+# Model::zeyt_set_published_evaluation.
+compare = ["ironcalc_base/zeyt-compare"]
+
+[dependencies]
+ironcalc_base = "=0.9.1"
+zeyt-thread-qos.workspace = true
+
+# The tests compare too; dev-dependency features reach test builds only.
+[dev-dependencies]
+ironcalc_base = { version = "=0.9.1", features = ["zeyt-compare"] }
+
+[[bin]]
+name = "sheet-fuzz"
+required-features = ["compare"]
+
+[[bin]]
+name = "sheet-bench"
+
+[lints]
+workspace = true

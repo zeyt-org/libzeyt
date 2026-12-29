@@ -1,0 +1,24 @@
+[package]
+name = "zeyt-doc"
+description = "Records of Zeyt Docs and Tables over the storage: keys, encoding and the client's checks, whatever the CRDT engine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# Only for libzeyt/fuzz: the plaintext readers, which otherwise sit behind AES-GCM.
+fuzzing = []
+
+[dependencies]
+zeyt-drive.workspace = true
+ring.workspace = true
+thiserror.workspace = true
+zeroize.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+zeyt-keys.workspace = true

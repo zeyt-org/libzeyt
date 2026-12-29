@@ -1,0 +1,47 @@
+[package]
+name = "zeyt-mls"
+description = "Zeyt's MLS groups: device leaves certified by the account key, the account roster, the server as a remover only, and the content key ring"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+openmls = "0.9.2"
+openmls_basic_credential = "0.6.0"
+# libcrux: formally verified ML-KEM and X-Wing, the KEM libsignal uses; RustCrypto's `ml-kem` and
+# `x-wing` have had no independent review. The services check key packages and commits with RustCrypto: no KEM there.
+openmls_libcrux_crypto = { version = "0.4.0", features = ["draft-ietf-mls-pq-ciphersuites"] }
+openmls_sqlite_storage = "0.3.0"
+openmls_traits = { version = "0.6.0", features = ["draft-ietf-mls-pq-ciphersuites"] }
+refinery = { version = "0.9", features = ["rusqlite"] }
+serde = "1"
+serde_json = "1"
+ring.workspace = true
+zeyt-content.workspace = true
+zeyt-keys.workspace = true
+zeyt-mls-rules.workspace = true
+thiserror.workspace = true
+zeroize.workspace = true
+
+# SQLCipher: CommonCrypto on Apple platforms, OpenSSL built from source elsewhere. The version is
+# the one openmls_sqlite_storage uses, so both share one connection.
+[target.'cfg(target_vendor = "apple")'.dependencies]
+rusqlite = { version = "0.37", features = ["bundled-sqlcipher"] }
+
+[target.'cfg(not(target_vendor = "apple"))'.dependencies]
+rusqlite = { version = "0.37", features = ["bundled-sqlcipher-vendored-openssl"] }
+
+[features]
+# Tests of the rules build commits a changed client could send (`Group::forge`). Never enabled by the apps' library.
+forge = []
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+# The rules' tests forge commits (tests/chats.rs).
+zeyt-mls = { path = ".", features = ["forge"] }
+# The tests play the services, which check MLS with RustCrypto.
+openmls_rust_crypto = { version = "0.6.0", features = ["draft-ietf-mls-pq-ciphersuites"] }

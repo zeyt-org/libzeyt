@@ -1,0 +1,33 @@
+[package]
+name = "zeyt-keys"
+description = "Account and device keys of Zeyt's end-to-end encryption: certificates, linking, recovery, safety numbers"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# The fuzzer puts anything inside a key copy (`CopyAddress::seal_raw`). Never enabled by the apps' library.
+fuzzing = []
+
+[dependencies]
+argon2.workspace = true
+# HPKE with X-Wing: libcrux's verified ML-KEM, the same as the MLS groups on devices (zeyt-mls).
+hpke-rs = "0.7"
+hpke-rs-libcrux = "0.7"
+# libcrux's KEMs themselves, the version `hpke-rs-libcrux` seals with: what tells whether a public key can be sealed to
+# before anything is (`xwing::check_public`).
+libcrux-kem = { version = "0.0.9", default-features = false }
+ring.workspace = true
+spake2.workspace = true
+thiserror.workspace = true
+zeroize.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+# RustCrypto's X-Wing (the `x-wing` crate), which shares no code with libcrux: the tests check both agree.
+hpke-rs-rust-crypto = { version = "0.7", features = ["experimental"] }

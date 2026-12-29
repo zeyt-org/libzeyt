@@ -1,0 +1,10 @@
+# How the bindings are named on each platform.
+[bindings.swift]
+module_name = "ZeytCrypto"
+ffi_module_name = "ZeytCryptoFFI"
+ffi_module_filename = "ZeytCryptoFFI"
+generate_module_map = true
+
+[bindings.kotlin]
+package_name = "org.zeyt.crypto"
+cdylib_name = "zeyt_ffi"

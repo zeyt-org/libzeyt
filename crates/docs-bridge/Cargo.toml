@@ -1,0 +1,49 @@
+[package]
+name = "zeyt-docs-bridge"
+description = "Zeyt Docs and Tables for Swift and Kotlin (UniFFI): records, keys and the client's checks of libzeyt's zeyt-doc, whatever the CRDT engine"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+# Linked into a library, never on its own: the apps' libzeyt (zeyt-ffi re-exports it) and the File Provider extension's
+# isomorph-bridge.
+crate-type = ["lib"]
+
+[dependencies]
+zeyt-doc = { path = "../doc" }
+zeyt-doc-model = { path = "../doc-model" }
+zeyt-sheet-model = { path = "../sheet-model" }
+zeyt-drive = { path = "../drive" }
+zeyt-keys = { path = "../keys" }
+thiserror = "2"
+uniffi = "0.32.2"
+# The network client of the document stream (src/net): the very versions the storage's client uses (isomorph-remote),
+# so one library holds one reqwest and one rustls; tungstenite on the same rustls for `…/live`, the version zeyt-files has.
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
+tungstenite = { version = "0.30", default-features = false, features = ["handshake", "rustls-tls-webpki-roots"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
+
+# The offline queue's SQLCipher, as the storage's store (crates/store): libzeyt's rusqlite, per target.
+[target.'cfg(target_vendor = "apple")'.dependencies]
+rusqlite = { version = "0.37", features = ["bundled-sqlcipher"] }
+
+[target.'cfg(windows)'.dependencies]
+rusqlite = { version = "0.37", features = ["bundled-sqlcipher-vendored-openssl"] }
+
+[target.'cfg(not(any(target_vendor = "apple", windows, target_os = "android")))'.dependencies]
+rusqlite = { version = "0.37", features = ["bundled"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+rusqlite = { version = "0.37", features = ["bundled-sqlcipher-vendored-openssl"] }
+
+[dev-dependencies]
+# tests/stand.rs signs the stand's test tokens, as the storage's e2e does.
+jsonwebtoken = "9"
+uuid = { version = "1", features = ["v4"] }
+tempfile = "3"
+
+[lints]
+workspace = true

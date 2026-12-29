@@ -1,0 +1,20 @@
+[package]
+name = "zeyt-mls-rules"
+description = "The rules of Zeyt's MLS groups, the same on every device and on the delivery server: the roster and the checks of every commit"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# No storage and no SQLite: the delivery server (sqlx) uses this crate too.
+[dependencies]
+openmls = "0.9.2"
+# The hybrid post-quantum suites (draft-ietf-mls-pq-ciphersuites). The flag goes on the traits and the
+# provider, not on `openmls`: there it would draw openmls_sqlite_storage into every lock file, against sqlx's SQLite.
+openmls_traits = { version = "0.6.0", features = ["draft-ietf-mls-pq-ciphersuites"] }
+thiserror.workspace = true
+zeyt-keys.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,35 @@
+[package]
+name = "zeyt-sheet-model"
+description = "The book model of Zeyt Tables over the Loro CRDT: sheets, rows and columns by id, cells, styles, events, records, the personal view and .xlsx"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+zeyt-doc.workspace = true
+zeyt-doc-model = { path = "../doc-model" }
+zeyt-sheet-calc = { path = "../sheet-calc" }
+# The .xlsx reader and writer (MIT OR Apache-2.0); its ironcalc_base is the fork in vendor/ ([patch] in the workspace).
+ironcalc = "=0.9.1"
+ironcalc_base = "=0.9.1"
+# The same quick-xml doc-model reads OOXML with: formulas in the archive are checked before IronCalc reads them.
+quick-xml = "=0.41.0"
+# .csv: the reader and writer (Unlicense/MIT), and Windows-1251.
+csv = "=1.4.0"
+encoding_rs = "=0.8.44"
+loro = "=1.19.1"
+serde = "1"
+serde_json = "1"
+thiserror.workspace = true
+
+[features]
+testing = ["zeyt-doc-model/testing"]
+
+[dev-dependencies]
+zeyt-sheet-model = { path = ".", features = ["testing"] }
+zip = { version = "=8.6.0", default-features = false, features = ["deflate"] }
+
+[lints]
+workspace = true

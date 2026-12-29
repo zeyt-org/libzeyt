@@ -1,0 +1,30 @@
+[package]
+name = "zeyt-drive"
+description = "Keys and encryption of Zeyt's storage: person, folder and file keys, names, blocks, signatures"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# Only for libzeyt/fuzz: bytes of the fuzzer's choice, sealed as the crate seals, for the readers behind AES-GCM.
+fuzzing = []
+
+[dependencies]
+zeyt-keys.workspace = true
+argon2.workspace = true
+base64.workspace = true
+# Link passwords: Meta's OPAQUE, audited by NCC Group; its own Argon2id as the key stretching.
+opaque-ke = { version = "3.0.0", default-features = false, features = ["ristretto255-voprf", "argon2"] }
+hpke.workspace = true
+ring.workspace = true
+thiserror.workspace = true
+zeroize.workspace = true
+unicode-normalization = "0.1.24"
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+proptest.workspace = true

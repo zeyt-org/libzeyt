@@ -1,0 +1,13 @@
+# The Rust that builds libzeyt everywhere. The mobile targets come with it, so a first build on a
+# fresh machine installs what it needs.
+[toolchain]
+channel = "1.97.1"
+components = ["rustfmt", "clippy"]
+targets = [
+  "aarch64-apple-ios",
+  "aarch64-apple-ios-sim",
+  "x86_64-apple-darwin",
+  "aarch64-linux-android",
+  "armv7-linux-androideabi",
+  "x86_64-linux-android",
+]

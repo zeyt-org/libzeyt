@@ -1,0 +1,45 @@
+[package]
+name = "zeyt-doc-model"
+description = "The content model of Zeyt Docs over the Loro CRDT: text, marks, tables, pictures, comment anchors, events, cursors, the engine wrapper and .docx"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+# Random thread ids for the comments of an imported .docx.
+getrandom.workspace = true
+# .md: CommonMark + GFM to an mdast tree (MIT), and the encoding of .txt files that are not UTF-8.
+markdown = "=1.0.0"
+encoding_rs = "=0.8.44"
+zeyt-doc.workspace = true
+# Grapheme clusters (UAX #29) for a title cut from the first line without splitting a letter or an emoji.
+unicode-segmentation = "=1.13.3"
+# Pinned exactly: a new Loro comes in only after the merge fuzz passes on it.
+loro = "=1.19.1"
+# Pinned too, though only through loro: its import checks `move`/`set` element ids against causal history
+# (`validate_movable_list_elem_refs_in_import_scope`), the second layer of. Not used directly.
+loro-internal = "=1.19.2"
+# Our copy of 0.4.22 with the fix for its endless loop on truncated XML.
+docx-rs = { path = "../../vendor/docx-rs", version = "=0.4.22" }
+# The same zip and quick-xml docx-rs uses: the archive and its XML are checked before docx-rs reads them.
+zip = { version = "=8.6.0", default-features = false, features = ["deflate"] }
+# The same decoders docx-rs builds with: a picture of a format Word may not show is written as PNG on export.
+image = { version = "=0.25.10", default-features = false, features = ["png", "jpeg", "gif", "bmp", "tiff"] }
+quick-xml = "=0.41.0"
+# The same LZ4 Loro's snapshots use: their frames are unpacked under a budget before Loro loads them.
+lz4_flex = "=0.11.7"
+serde = "1"
+serde_json = "1"
+thiserror.workspace = true
+
+[features]
+# Raw Loro access (import without checks, updates for syncing replicas directly) for this crate's tests only.
+testing = []
+
+[dev-dependencies]
+zeyt-doc-model = { path = ".", features = ["testing"] }
+
+[lints]
+workspace = true

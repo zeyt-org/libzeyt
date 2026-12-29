@@ -1,0 +1,117 @@
+# A file of the media storage, as libzeyt reads it. Its own workspace: libFuzzer needs a
+# nightly compiler, and nothing here ships. `cargo test --release` runs the same checks on any compiler, without libFuzzer.
+[package]
+name = "zeyt-fuzz"
+version = "0.0.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+
+[features]
+# Only for `cargo fuzz`: libFuzzer does not build everywhere the tests run.
+fuzz = ["dep:libfuzzer-sys"]
+
+[dependencies]
+libfuzzer-sys = { version = "0.4.12", optional = true }
+prost = "0.14.4"
+zeyt-calls = { path = "../crates/calls", features = ["server"] }
+zeyt-content = { path = "../crates/content", features = ["schema", "fuzzing"] }
+zeyt-doc = { path = "../crates/doc", features = ["fuzzing"] }
+zeyt-doc-model = { path = "../crates/doc-model" }
+zeyt-drive = { path = "../crates/drive" }
+zeyt-keys = { path = "../crates/keys", features = ["fuzzing"] }
+zeyt-media = { path = "../crates/media" }
+zeyt-mls = { path = "../crates/mls", features = ["forge"] }
+zeyt-sheet-calc = { path = "../crates/sheet-calc" }
+zeyt-sheet-model = { path = "../crates/sheet-model" }
+sha2 = "0.10.9"
+
+# The copies of third-party crates the library itself builds with (../Cargo.toml): a workspace of its own does not
+# take the patches of the one above it, and without them the targets would read files with other code than the apps.
+[patch.crates-io]
+ironcalc_base = { path = "../vendor/ironcalc-base" }
+
+[[bin]]
+name = "media_file"
+path = "fuzz_targets/media_file.rs"
+required-features = ["fuzz"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "keys_input"
+path = "fuzz_targets/keys_input.rs"
+required-features = ["fuzz"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "content_input"
+path = "fuzz_targets/content_input.rs"
+required-features = ["fuzz"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "mls_input"
+path = "fuzz_targets/mls_input.rs"
+required-features = ["fuzz"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "drive_input"
+path = "fuzz_targets/drive_input.rs"
+required-features = ["fuzz"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "doc_input"
+path = "fuzz_targets/doc_input.rs"
+required-features = ["fuzz"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "call_input"
+path = "fuzz_targets/call_input.rs"
+required-features = ["fuzz"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "doc_file"
+path = "fuzz_targets/doc_file.rs"
+required-features = ["fuzz"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "sheet_file"
+path = "fuzz_targets/sheet_file.rs"
+required-features = ["fuzz"]
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "sheet_formula"
+path = "fuzz_targets/sheet_formula.rs"
+required-features = ["fuzz"]
+test = false
+doc = false
+bench = false
